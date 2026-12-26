@@ -752,8 +752,28 @@
   <video id="lightboxVideo" controls playsinline hidden></video>
 </div>
 
+<!-- Christmas flyer (shown by js/christmas-flyer.js) -->
+<dialog class="xmas-flyer" id="christmasFlyer" aria-labelledby="xmasTitle">
+  <div class="xmas-card">
+    <form method="dialog">
+      <button class="xmas-close" aria-label="Close Christmas flyer">&times;</button>
+    </form>
+    <div class="xmas-photo">
+      <img src="assets/img/living-waters-crowd.jpg" alt="Living Waters Singers in red shirts, singing and dancing on stage">
+    </div>
+    <div class="xmas-body">
+      <img class="xmas-logo" src="assets/img/logo.png" alt="Living Waters Incorporated">
+      <h2 id="xmasTitle">Merry Christmas</h2>
+      <p class="xmas-verse">&ldquo;For unto you is born this day in the city of David a Saviour, which is Christ the Lord.&rdquo; <cite>Luke 2:11</cite></p>
+      <p class="xmas-from">With love from all of us at Living Waters.</p>
+      <a href="/music" class="btn btn-gold">Listen To Our Music</a>
+    </div>
+  </div>
+</dialog>
+
 <script src="js/emailjs.js"></script>
 <script src="js/script.js"></script>
+<script src="js/christmas-flyer.js"></script>
 <script src="js/tawkto.js" async></script>
 </body>
 </html>
