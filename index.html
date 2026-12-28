@@ -89,7 +89,21 @@
     </div>
     <div class="hs-track">
       <div class="hs-slide is-active">
-        <video class="hs-video" id="heroVideo" data-advance-on-end autoplay muted playsinline preload="auto"
+        <!-- Clip streamed from YouTube. data-start / data-end are seconds; keep them within the first 60, which is all YouTube reliably streams to every visitor -->
+        <div class="hs-video hs-yt" data-youtube="NyGQwTf41YY" data-start="12" data-end="30">
+          <img src="assets/img/virgin-mary-poster.jpg" alt="">
+          <div class="hs-yt-frame"><div></div></div>
+        </div>
+        <button class="hs-sound-toggle" aria-label="Turn sound on" aria-pressed="false">
+          <span class="hs-sound-icon">&#128264;</span>
+        </button>
+        <div class="hs-caption">
+          <span class="hs-caption-tag">New Music Video</span>
+          <span class="hs-caption-title">The Living Waters Singers - Virgin Mary (Music Video)</span>
+        </div>
+      </div>
+      <div class="hs-slide">
+        <video class="hs-video" id="heroVideo" data-advance-on-end muted playsinline preload="auto"
           data-chapters="0|The Living Waters Singers - Greater Love (Music Video);13.75|The Living Waters Singers - Without Faith (Music Video);26.75|The Living Waters Singers - God's Banquet (Music Video);39.75|God's Banquet - Premiere Trailer;46.5|The Living Waters Singers - If There Were Never Any Heaven (Music Video)">
           <source src="assets/video/music-video-mix.mp4?v=2" type="video/mp4">
         </video>
@@ -154,6 +168,7 @@
       <button class="hs-page" data-index="3">04</button>
       <button class="hs-page" data-index="4">05</button>
       <button class="hs-page" data-index="5">06</button>
+      <button class="hs-page" data-index="6">07</button>
     </div>
     <svg class="wave-divider" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0,48 C240,90 480,0 720,24 C960,48 1200,90 1440,42 L1440,90 L0,90 Z"></path>
@@ -186,10 +201,10 @@
       </div>
       <div class="news-videos">
         <div class="news-video">
-          <iframe src="https://www.youtube.com/embed/e7BFnFU-hso" title="The Living Waters Singers – Greater Love (Music Video)" allowfullscreen loading="lazy"></iframe>
+          <iframe src="https://www.youtube.com/embed/NyGQwTf41YY" title="The Living Waters Singers – Virgin Mary (Music Video)" allowfullscreen loading="lazy"></iframe>
         </div>
         <div class="news-video">
-          <iframe src="https://www.youtube.com/embed/tsGGM1fXYa4" title="The Living Waters Singers – Without Faith (Music Video)" allowfullscreen loading="lazy"></iframe>
+          <iframe src="https://www.youtube.com/embed/e7BFnFU-hso" title="The Living Waters Singers – Greater Love (Music Video)" allowfullscreen loading="lazy"></iframe>
         </div>
       </div>
       <div class="news-actions">
@@ -278,7 +293,7 @@
       <button id="voicesNext" aria-label="Next testimonial">&#8594;</button>
     </div>
     <div style="text-align:center; margin-top:2em;">
-      <a href="/voices" class="btn btn-outline">Read More Stories</a>
+      <a href="/impact" class="btn btn-outline">Read More Stories</a>
     </div>
   </section>
 

@@ -149,6 +149,9 @@ document.addEventListener('DOMContentLoaded', function () {
             video.pause();
           }
         }
+        if (s.heroYouTube) {
+          if (isActive) s.heroYouTube.play(); else s.heroYouTube.pause();
+        }
       });
       pageButtons.forEach(function (b, i) { b.classList.toggle('is-active', i === index); });
       current = index;
@@ -164,6 +167,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     function holdingOnVideo() {
+      if (slides[current] && slides[current].heroYouTube) return slides[current].heroYouTube.shouldHold();
       var v = slides[current] && slides[current].querySelector('video[data-advance-on-end]');
       return !!(v && !v.ended);
     }
@@ -187,6 +191,86 @@ document.addEventListener('DOMContentLoaded', function () {
 
     slider.addEventListener('mouseenter', stopAutoplay);
     slider.addEventListener('mouseleave', startAutoplay);
+
+    // A slide holding [data-youtube] streams a clip from YouTube, then the slider moves on.
+    // Until it plays (or if YouTube is unreachable) the poster image shows instead.
+    slides.forEach(function (slide) {
+      var box = slide.querySelector('[data-youtube]');
+      if (!box) return;
+      var start = parseFloat(box.getAttribute('data-start')) || 0;
+      var end = parseFloat(box.getAttribute('data-end')) || start + 15;
+      var toggle = slide.querySelector('.hs-sound-toggle');
+      var player = null;
+      var ready = false;
+      var startedAt = 0; // when the slide opened, then when playback began
+      var playing = false;
+
+      function isActive() { return slide.classList.contains('is-active'); }
+
+      slide.heroYouTube = {
+        play: function () { startedAt = Date.now(); playing = false; if (ready) player.loadVideoById({ videoId: box.getAttribute('data-youtube'), startSeconds: start }); },
+        pause: function () { playing = false; box.classList.remove('is-playing'); if (ready) player.pauseVideo(); },
+        // Hold the slide while the clip plays, and for up to 10 seconds while it loads.
+        shouldHold: function () {
+          var state = ready ? player.getPlayerState() : -1;
+          if (state === 1 || state === 3) return true;
+          return !playing && Date.now() - startedAt < 10000;
+        }
+      };
+
+      function createPlayer() {
+        player = new YT.Player(box.querySelector('.hs-yt-frame > div'), {
+          videoId: box.getAttribute('data-youtube'),
+          playerVars: { autoplay: 0, mute: 1, controls: 0, disablekb: 1, fs: 0, playsinline: 1, rel: 0, start: Math.floor(start) },
+          events: {
+            onReady: function () {
+              ready = true;
+              player.mute();
+              var frame = player.getIframe();
+              frame.setAttribute('tabindex', '-1');
+              frame.setAttribute('title', slide.querySelector('.hs-caption-title').textContent);
+              if (isActive()) slide.heroYouTube.play();
+            },
+            onStateChange: function (e) {
+              if (e.data === 1) {
+                if (player.unloadModule) player.unloadModule('captions'); // the lyrics are already in the video
+                if (!isActive()) player.pauseVideo();
+                else if (!playing) { playing = true; startedAt = Date.now(); }
+              }
+              if (e.data === 0 && isActive()) next();
+            }
+          }
+        });
+      }
+
+      window.setInterval(function () {
+        if (!ready || !isActive()) return;
+        // Keep the poster up until YouTube's own title and buttons have faded out.
+        if (playing && Date.now() - startedAt > 3800) box.classList.add('is-playing');
+        var finished = player.getPlayerState() === 1 && player.getCurrentTime() >= end;
+        // Never wait on a stalled stream for more than a few seconds past the clip length.
+        var stalled = playing && Date.now() - startedAt > (end - start + 5) * 1000;
+        if (finished || stalled) next();
+      }, 250);
+
+      if (toggle) toggle.addEventListener('click', function () {
+        if (!ready) return;
+        var turnOn = player.isMuted();
+        if (turnOn) player.unMute(); else player.mute();
+        toggle.setAttribute('aria-pressed', turnOn ? 'true' : 'false');
+        toggle.setAttribute('aria-label', turnOn ? 'Turn sound off' : 'Turn sound on');
+        toggle.querySelector('.hs-sound-icon').innerHTML = turnOn ? '&#128266;' : '&#128264;';
+      });
+
+      var previousReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (previousReady) previousReady();
+        createPlayer();
+      };
+      var api = document.createElement('script');
+      api.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(api);
+    });
 
     goTo(0);
     startAutoplay();
